@@ -5,11 +5,10 @@ import { router, usePathname } from 'expo-router';
 import { Colors, Typography, Spacing, BorderRadius, Shadow } from '../styles/theme';
 
 const tabs = [
-  { name: 'Home',     icon: 'home-outline',          activeIcon: 'home',          route: '/(app)/home' },
-  { name: 'Pomodoro', icon: 'timer-outline',          activeIcon: 'timer',         route: '/(app)/pomodoro' },
-  { name: 'Tasks',    icon: 'checkmark-done-outline', activeIcon: 'checkmark-done',route: '/(app)/todo' },
-  { name: 'Stats',    icon: 'bar-chart-outline',      activeIcon: 'bar-chart',     route: '/(app)/stats' },
-  { name: 'More',     icon: 'grid-outline',           activeIcon: 'grid',          route: '/(app)/more' },
+  { name: 'Home',    icon: 'home-outline',          activeIcon: 'home',          route: '/(app)/home' },
+  { name: 'Do',      icon: 'timer-outline',          activeIcon: 'timer',         route: '/(app)/pomodoro' },
+  { name: 'Stats',   icon: 'bar-chart-outline',      activeIcon: 'bar-chart',     route: '/(app)/stat' },
+  { name: 'Profile', icon: 'person-outline',         activeIcon: 'person',        route: '/(app)/more' },
 ];
 
 export default function Navigation() {

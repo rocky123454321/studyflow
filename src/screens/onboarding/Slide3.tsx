@@ -2,8 +2,8 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import LottieView from 'lottie-react-native';
-import { Colors } from '../../styles/theme';
 import OnboardingLayout from '../../components/OnboardingLayout';
+
 
 export default function OnboardingSlide3() {
   return (
@@ -23,8 +23,9 @@ export default function OnboardingSlide3() {
       illustrationBg={['#FFFBEB', '#FDE68A']}
       title="Stay motivated every day"
       subtitle="Earn XP, keep your streak alive, and compete with study groups. Learning is better when it feels like a game."
-      onNext={() => router.replace('/(auth)/login')}
-      onSkip={() => router.replace('/(auth)/login')}
+      onNext={() => router.replace('/(app)/home')}
+      onSkip={() => router.replace('/(app)/home')}
+
       isLastSlide
     />
   );

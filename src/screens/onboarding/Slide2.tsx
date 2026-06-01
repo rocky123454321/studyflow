@@ -22,7 +22,8 @@ export default function OnboardingSlide2() {
       title="Master topics with AI"
       subtitle="Generate quizzes, summarize your notes, and get a personalized study plan — all powered by AI that adapts to how you learn."
       onNext={() => router.push('/(onboarding)/slide3')}
-      onSkip={() => router.replace('/(auth)/login')}
+      onSkip={() => router.replace('/(app)/home')}
+
     />
   );
 }

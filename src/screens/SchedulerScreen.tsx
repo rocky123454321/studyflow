@@ -305,13 +305,13 @@ export default function SchedulerScreen() {
           </View>
 
           {selectedClasses.length === 0 ? (
-            <View style={styles.empty}>
-              <Ionicons name="calendar-outline" size={32} color={Colors.textTertiary} />
-              <Text style={styles.emptyText}>No classes this day</Text>
-              <TouchableOpacity onPress={openModal} activeOpacity={0.7}>
-                <Text style={styles.emptyAdd}>+ Add a class</Text>
-              </TouchableOpacity>
-            </View>
+       <View style={styles.empty}>
+          <Ionicons name="calendar-outline" size={32} color={Colors.textTertiary} />
+          <Text style={styles.emptyText}>No schedules this day</Text>
+          <TouchableOpacity onPress={openModal} activeOpacity={0.7}>
+            <Text style={styles.emptyAdd}>+ Add schedule</Text>
+          </TouchableOpacity>
+        </View>
           ) : (
             selectedClasses.map(item => {
               const sc = SUBJECT_COLORS[item.subject] ?? SUBJECT_COLORS.Other;

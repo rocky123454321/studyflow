@@ -32,7 +32,8 @@ export default function OnboardingSlide1() {
       title="Plan your study sessions"
       subtitle="Build a smart weekly schedule that fits your life — set subjects, time blocks, and let StudyFlow keep you on track."
       onNext={() => router.push('/(onboarding)/slide2')}
-      onSkip={() => router.replace('/(auth)/login')}
+      onSkip={() => router.replace('/(app)/home')}
+
     />
   );
 }

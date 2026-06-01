@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface Flashcard {
   id: string;
@@ -29,10 +30,6 @@ const SUBJECT_TEXT_COLORS = [
   '#993C1D', '#993556', '#185FA5',
 ];
 
-let subjectIdCounter = 10;
-let lessonIdCounter  = 10;
-let cardIdCounter    = 10;
-
 const initialSubjects: Subject[] = [
   {
     id: '1',
@@ -58,31 +55,148 @@ const initialSubjects: Subject[] = [
   },
 ];
 
+const STORAGE_KEY_SUBJECTS = 'flashcards.subjects.v1';
+const STORAGE_KEY_COUNTERS = 'flashcards.counters.v1';
+
+type Counters = {
+  subjectIdCounter: number;
+  lessonIdCounter: number;
+  cardIdCounter: number;
+};
+
+function safeParseInt(n: unknown) {
+  const x = typeof n === 'string' ? parseInt(n, 10) : typeof n === 'number' ? n : NaN;
+  return Number.isFinite(x) ? x : 0;
+}
+
+function deriveCountersFromSubjects(subjects: Subject[]): Counters {
+  let maxSubject = 1;
+  let maxLesson = 0;
+  let maxCard = 0;
+
+  for (const s of subjects) {
+    const sidNum = safeParseInt(s.id);
+    if (sidNum > maxSubject) maxSubject = sidNum;
+
+    for (const l of s.lessons) {
+      const lidNum = safeParseInt(String(l.id).replace(/^l/, ''));
+      if (lidNum > maxLesson) maxLesson = lidNum;
+
+      for (const c of l.cards) {
+        const cidNum = safeParseInt(String(c.id).replace(/^c/, ''));
+        if (cidNum > maxCard) maxCard = cidNum;
+      }
+    }
+  }
+
+  return {
+    subjectIdCounter: maxSubject,
+    lessonIdCounter: maxLesson,
+    cardIdCounter: maxCard,
+  };
+}
+
 export function useFlashcardStore() {
   const [subjects, setSubjects] = useState<Subject[]>(initialSubjects);
+  const [hydrated, setHydrated] = useState(false);
+
+  const countersRef = useRef<Counters>({
+    subjectIdCounter: 1,
+    lessonIdCounter: 0,
+    cardIdCounter: 0,
+  });
+
+  const initialCounters = useMemo(() => deriveCountersFromSubjects(initialSubjects), []);
+
+  // Hydrate from local storage once
+  useEffect(() => {
+    let cancelled = false;
+
+    const hydrate = async () => {
+      try {
+        const [savedSubjectsRaw, savedCountersRaw] = await Promise.all([
+          AsyncStorage.getItem(STORAGE_KEY_SUBJECTS),
+          AsyncStorage.getItem(STORAGE_KEY_COUNTERS),
+        ]);
+
+        if (cancelled) return;
+
+        const loadedSubjects: Subject[] | null = savedSubjectsRaw
+          ? (JSON.parse(savedSubjectsRaw) as Subject[])
+          : null;
+
+        if (loadedSubjects && Array.isArray(loadedSubjects) && loadedSubjects.length > 0) {
+          setSubjects(loadedSubjects);
+          const loadedCounters: Counters | null = savedCountersRaw
+            ? (JSON.parse(savedCountersRaw) as Counters)
+            : null;
+
+          countersRef.current = loadedCounters ?? deriveCountersFromSubjects(loadedSubjects);
+        } else {
+          // No saved state: use defaults + derived counters
+          setSubjects(initialSubjects);
+          countersRef.current = initialCounters;
+        }
+      } catch (e) {
+        console.warn('[flashcardStore] hydrate failed', e);
+        countersRef.current = initialCounters;
+      } finally {
+        if (!cancelled) setHydrated(true);
+      }
+    };
+
+    hydrate();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialCounters]);
+
+  // Persist on change (after hydration)
+  useEffect(() => {
+    if (!hydrated) return;
+
+    const persist = async () => {
+      try {
+        await AsyncStorage.setItem(STORAGE_KEY_SUBJECTS, JSON.stringify(subjects));
+        await AsyncStorage.setItem(
+          STORAGE_KEY_COUNTERS,
+          JSON.stringify(countersRef.current)
+        );
+      } catch (e) {
+        console.warn('[flashcardStore] persist failed', e);
+      }
+    };
+
+    persist();
+  }, [subjects, hydrated]);
 
   const addSubject = useCallback((title: string, colorIndex: number) => {
-    const id = String(++subjectIdCounter);
-    setSubjects(prev => [...prev, {
-      id,
-      title: title.toUpperCase(),
-      color: SUBJECT_COLORS[colorIndex % SUBJECT_COLORS.length],
-      lessons: [],
-    }]);
+    const id = String(++countersRef.current.subjectIdCounter);
+    setSubjects(prev => [
+      ...prev,
+      {
+        id,
+        title: title.toUpperCase(),
+        color: SUBJECT_COLORS[colorIndex % SUBJECT_COLORS.length],
+        lessons: [],
+      },
+    ]);
   }, []);
+
 
   const deleteSubject = useCallback((subjectId: string) => {
     setSubjects(prev => prev.filter(s => s.id !== subjectId));
   }, []);
 
   const addLesson = useCallback((subjectId: string, title: string) => {
-    const id = String(++lessonIdCounter);
+    const id = String(++countersRef.current.lessonIdCounter);
     setSubjects(prev => prev.map(s =>
       s.id === subjectId
         ? { ...s, lessons: [...s.lessons, { id, title, cards: [] }] }
         : s
     ));
   }, []);
+
 
   const deleteLesson = useCallback((subjectId: string, lessonId: string) => {
     setSubjects(prev => prev.map(s =>
@@ -93,7 +207,7 @@ export function useFlashcardStore() {
   }, []);
 
   const addCard = useCallback((subjectId: string, lessonId: string, question: string, answer: string) => {
-    const id = String(++cardIdCounter);
+    const id = String(++countersRef.current.cardIdCounter);
     setSubjects(prev => prev.map(s =>
       s.id === subjectId ? {
         ...s,
@@ -106,22 +220,38 @@ export function useFlashcardStore() {
     ));
   }, []);
 
-  const addCards = useCallback((subjectId: string, lessonId: string, cards: { question: string; answer: string }[]) => {
-    setSubjects(prev => prev.map(s =>
-      s.id === subjectId ? {
-        ...s,
-        lessons: s.lessons.map(l =>
-          l.id === lessonId ? {
-            ...l,
-            cards: [
-              ...l.cards,
-              ...cards.map(c => ({ id: String(++cardIdCounter), ...c })),
-            ],
-          } : l
-        ),
-      } : s
-    ));
+
+  const addCards = useCallback((
+    subjectId: string,
+    lessonId: string,
+    cards: { question: string; answer: string }[]
+  ) => {
+    setSubjects(prev =>
+      prev.map(s =>
+        s.id === subjectId
+          ? {
+              ...s,
+              lessons: s.lessons.map(l =>
+                l.id === lessonId
+                  ? {
+                      ...l,
+                      cards: [
+                        ...l.cards,
+                        ...cards.map(c => ({
+                          id: String(++countersRef.current.cardIdCounter),
+                          ...c,
+                        })),
+                      ],
+                    }
+                  : l
+              ),
+            }
+          : s
+      )
+    );
   }, []);
+
+
 
   const editCard = useCallback((subjectId: string, lessonId: string, cardId: string, question: string, answer: string) => {
     setSubjects(prev => prev.map(s =>
@@ -173,3 +303,4 @@ export function useFlashcardStore() {
     getLesson,
   };
 }
+

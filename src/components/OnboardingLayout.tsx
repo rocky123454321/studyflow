@@ -16,8 +16,9 @@ const { width, height } = Dimensions.get('window');
 interface OnboardingLayoutProps {
   currentSlide: number;
   totalSlides: number;
-  illustration: string;
+  illustration: React.ReactNode;
   illustrationBg: [string, string];
+
   title: string;
   subtitle: string;
   onNext: () => void;

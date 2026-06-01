@@ -25,12 +25,7 @@ const PRIORITY_COLORS = {
 };
 
 export default function TodoScreen() {
-  const [tasks, setTasks] = useState<Task[]>([
-    { id: '1', text: 'Review Math notes',       done: false, priority: 'high' },
-    { id: '2', text: 'Read Chapter 5',          done: false, priority: 'mid' },
-    { id: '3', text: 'Submit assignment',       done: true,  priority: 'high' },
-    { id: '4', text: 'Watch lecture recording', done: false, priority: 'low' },
-  ]);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [input, setInput]       = useState('');
   const [priority, setPriority] = useState<Task['priority']>('mid');
   const [filter, setFilter]     = useState<'all' | 'active' | 'done'>('all');

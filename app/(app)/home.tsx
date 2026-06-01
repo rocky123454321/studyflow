@@ -14,14 +14,16 @@ import { Colors, Typography, Spacing, BorderRadius, Shadow } from '../../src/sty
 const features = [
   { name: 'Pomodoro',     sub: '25 min focus',     icon: 'timer-outline',           bg: '#EEEDFE', color: '#534AB7', route: '/(app)/pomodoro' },
   { name: 'Scheduler',   sub: '3 sessions today',  icon: 'calendar-outline',        bg: '#E6F1FB', color: '#185FA5', route: '/(app)/scheduler' },
-  { name: 'Quiz',  sub: '48 cards due',      icon: 'layers-outline',          bg: '#E1F5EE', color: '#0F6E56', route: '/(app)/flashcards' },
+  { name: 'Quiz',        sub: '48 cards due',      icon: 'layers-outline',          bg: '#E1F5EE', color: '#0F6E56', route: '/(app)/flashcards' },
   { name: 'Notebook',    sub: '6 notes',           icon: 'book-outline',            bg: '#FAEEDA', color: '#854F0B', route: '/(app)/notebook' },
   { name: 'Todo list',   sub: '8 remaining',       icon: 'checkmark-done-outline',  bg: '#FAECE7', color: '#993C1D', route: '/(app)/todo' },
+   { name: 'File import', sub: 'PDF & docs',       icon: 'document-attach-outline', bg: '#EEEDFE', color: '#534AB7', route: '/(app)/files' },
+  { name: 'Docs Editor', sub: 'Full featured',     icon: 'document-text-outline',   bg: '#E1F5EE', color: '#0F6E56', route: '/(app)/docs' },
   { name: 'Study stats', sub: 'Weekly report',     icon: 'bar-chart-outline',       bg: '#EAF3DE', color: '#3B6D11', route: '/(app)/stats' },
   { name: 'Habits',      sub: '4 of 5 done',       icon: 'heart-outline',           bg: '#FBEAF0', color: '#993556', route: '/(app)/habits' },
   { name: 'Progress',    sub: '72% this week',     icon: 'trending-up-outline',     bg: '#E6F1FB', color: '#185FA5', route: '/(app)/progress' },
   { name: 'Calculator',  sub: 'Scientific',        icon: 'calculator-outline',      bg: '#F1EFE8', color: '#5F5E5A', route: '/(app)/calculator' },
-  { name: 'File import', sub: 'PDF & docs',        icon: 'document-attach-outline', bg: '#EEEDFE', color: '#534AB7', route: '/(app)/files' },
+  
 ];
 
 export default function HomeScreen() {
