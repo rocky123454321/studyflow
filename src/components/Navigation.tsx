@@ -6,9 +6,9 @@ import { Colors, Typography, Spacing, BorderRadius, Shadow } from '../styles/the
 
 const tabs = [
   { name: 'Home',    icon: 'home-outline',          activeIcon: 'home',          route: '/(app)/home' },
-  { name: 'Do',      icon: 'timer-outline',          activeIcon: 'timer',         route: '/(app)/pomodoro' },
+  { name: 'task',      icon: 'timer-outline',          activeIcon: 'timer',         route: '/(app)/task' },
   { name: 'Stats',   icon: 'bar-chart-outline',      activeIcon: 'bar-chart',     route: '/(app)/stat' },
-  { name: 'Profile', icon: 'person-outline',         activeIcon: 'person',        route: '/(app)/more' },
+  { name: 'Profile', icon: 'person-outline',         activeIcon: 'person',        route: '/(app)/profile' },
 ];
 
 export default function Navigation() {

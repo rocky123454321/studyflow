@@ -125,11 +125,7 @@ export default function OnboardingLayout({
           </LinearGradient>
         </TouchableOpacity>
 
-        {!isLastSlide && (
-          <TouchableOpacity onPress={onSkip} style={styles.loginLink}>
-            <Text style={styles.loginLinkText}>Already have an account? <Text style={styles.loginLinkBold}>Log in</Text></Text>
-          </TouchableOpacity>
-        )}
+       
       </Animated.View>
     </View>
   );
